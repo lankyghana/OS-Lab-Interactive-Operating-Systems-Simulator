@@ -9,6 +9,7 @@ import { ProgressModule } from './progress/progress.module';
 import { SimulationsModule } from './simulations/simulations.module';
 import { PracticeModule } from './practice/practice.module';
 import { ResourcesModule } from './resources/resources.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import { HealthController } from './common/health.controller';
 
 @Module({
@@ -22,6 +23,7 @@ import { HealthController } from './common/health.controller';
     SimulationsModule,
     PracticeModule,
     ResourcesModule,
+    FeedbackModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
