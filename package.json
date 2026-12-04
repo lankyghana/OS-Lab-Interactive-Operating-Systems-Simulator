@@ -17,7 +17,8 @@
     "build:demo": "node tools/build-demo.mjs node_modules",
     "db:up": "docker compose up -d db",
     "db:migrate": "pnpm --filter @os-lab/api prisma:migrate",
-    "package:cpanel": "node tools/package-cpanel.mjs"
+    "package:cpanel": "node tools/package-cpanel.mjs",
+    "loadtest": "node tools/loadtest.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
