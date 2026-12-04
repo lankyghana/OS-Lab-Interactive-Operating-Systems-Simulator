@@ -1,11 +1,12 @@
-// OS Lab database schema (PostgreSQL)
+// OS Lab database schema (MySQL / MariaDB, as offered by cPanel hosting).
+// String maps to VARCHAR(191) on MySQL, so columns that can be longer are sized explicitly.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -32,11 +33,11 @@ enum SimulationMode {
 /// when a Google sign-in is linked to an existing email account.
 model User {
   id           String       @id @default(cuid())
-  email        String       @unique
+  email        String       @unique @db.VarChar(255)
   name         String
   passwordHash String?
   googleId     String?      @unique
-  avatarUrl    String?
+  avatarUrl    String?  @db.Text
   provider     AuthProvider @default(LOCAL)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
@@ -56,7 +57,7 @@ model SimulationRun {
   module    ModuleId
   algorithm String
   mode      SimulationMode
-  summary   String?
+  summary   String?  @db.VarChar(255)
   createdAt DateTime       @default(now())
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -92,6 +93,7 @@ model QuizAttempt {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, module])
+  @@index([userId, createdAt(sort: Desc)])
 }
 
 model TopicProgress {

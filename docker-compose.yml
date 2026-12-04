@@ -1,11 +1,11 @@
+# Local MySQL for development. Production uses the MySQL that comes with cPanel (docs/DEPLOY-CPANEL.md).
 services:
   db:
-    image: postgres:16-alpine
+    image: mysql:8.4
     environment:
-      POSTGRES_USER: oslab
-      POSTGRES_PASSWORD: oslab
-      POSTGRES_DB: oslab
-    ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+      MYSQL_ROOT_PASSWORD: oslab
+      MYSQL_DATABASE: oslab
+    ports: ["3306:3306"]
+    volumes: [dbdata:/var/lib/mysql]
 volumes:
-  pgdata:
+  dbdata:
