@@ -149,6 +149,21 @@ function Account() {
   );
 }
 
+/**
+ * Pages are pre-rendered at build time, so the server-rendered year can be stale.
+ * The browser replaces it with the visitor's current year after mount, which means
+ * the notice rolls over on 1 January without a redeploy.
+ */
+function Footer() {
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  useEffect(() => setYear(new Date().getFullYear()), []);
+  return (
+    <footer className="border-t border-line px-4 py-6 text-center text-[13.5px] text-muted sm:px-6 lg:px-10">
+      <p>Copyright © {year} Lanky iTech Ghana. All Rights Reserved.</p>
+    </footer>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -209,9 +224,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main id="main" tabIndex={-1} className="min-w-0 focus:outline-none px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
-        <div className="mx-auto max-w-[1200px]">{children}</div>
-      </main>
+      <div className="flex min-w-0 flex-col">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+          <div className="mx-auto max-w-[1200px]">{children}</div>
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }
