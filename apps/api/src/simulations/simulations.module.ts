@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Module, ParseIntPipe, Post, Query, DefaultValuePipe, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Logger, Module, ParseIntPipe, Post, Query, DefaultValuePipe, UseGuards } from '@nestjs/common';
 import { IsIn, IsISO8601, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator';
 import { clientTimestamp } from '../common/dates';
+import { pruneSimulationHistory } from './history-limit';
 
 export const MODULE_IDS = ['process', 'cpu', 'memory', 'paging', 'disk'] as const;
 export type ModuleIdValue = (typeof MODULE_IDS)[number];
@@ -32,13 +33,17 @@ class RecordSimulationDto {
 @Controller('simulations')
 @UseGuards(JwtAuthGuard)
 export class SimulationsController {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly log = new Logger(SimulationsController.name);
+
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   @Post()
   async record(@CurrentUser() u: AuthUser, @Body() dto: RecordSimulationDto) {
     const run = await this.prisma.simulationRun.create({
       data: { userId: u.id, module: dto.module, algorithm: dto.algorithm, mode: dto.mode, summary: dto.summary, createdAt: clientTimestamp(dto.at) },
     });
+    // Keep each student's stored history bounded. Housekeeping must never fail the request that was already saved.
+    await pruneSimulationHistory(this.prisma, u.id).catch((err: Error) => this.log.warn(`History trim failed for user ${u.id}: ${err.message}`));
     return { id: run.id };
   }
 
