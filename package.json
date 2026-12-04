@@ -16,7 +16,8 @@
     "typecheck": "pnpm -r typecheck",
     "build:demo": "node tools/build-demo.mjs node_modules",
     "db:up": "docker compose up -d db",
-    "db:migrate": "pnpm --filter @os-lab/api prisma:migrate"
+    "db:migrate": "pnpm --filter @os-lab/api prisma:migrate",
+    "package:cpanel": "node tools/package-cpanel.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
