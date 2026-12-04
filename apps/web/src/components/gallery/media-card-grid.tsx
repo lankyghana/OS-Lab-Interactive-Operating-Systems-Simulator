@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -12,8 +12,9 @@ import { cn } from '@/lib/utils';
  * Reduced motion keeps the crossfade only. The overlay is `absolute inset-0` inside a
  * fixed-aspect `relative overflow-hidden` card, so nothing reflows.
  *
- * Page-level behaviour (routing) arrives through `onView`. A mouse click anywhere on
- * the card also calls it; a tap on touch screens first reveals the overlay (focus).
+ * Page-level behaviour (routing) arrives through `onView`. A click or tap anywhere on the
+ * card calls it, on touch screens too. The overlay's own buttons stop propagation, so the
+ * secondary action stays separate (on touch it is reachable from the lab/Learn pages).
  */
 
 export type MediaAspect = 'portrait' | 'square' | 'landscape' | 'tall';
@@ -56,19 +57,13 @@ const reveal =
 const live = 'pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto';
 
 export function MediaCard({ item }: { item: MediaCardItem }) {
-  const pointer = useRef<string>('mouse');
   return (
     <div className="mb-6 break-inside-avoid">
       <div
         role="article"
         tabIndex={0}
         aria-label={`${item.title}. ${item.chip}. ${item.prompt}`}
-        onPointerDown={(e) => {
-          pointer.current = e.pointerType;
-        }}
-        onClick={() => {
-          if (pointer.current === 'mouse') item.onView?.(item.id);
-        }}
+        onClick={() => item.onView?.(item.id)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && e.target === e.currentTarget) item.onView?.(item.id);
         }}
