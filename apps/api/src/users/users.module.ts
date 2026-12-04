@@ -1,9 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, Module, NotFoundException, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Module, NotFoundException, Patch, UseGuards } from '@nestjs/common';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator';
 import { toPublicUser } from '../auth/auth.service';
+import { AuthModule } from '../auth/auth.module';
+import { UserExistenceCache } from '../auth/user-existence-cache';
 
 class UpdateMeDto {
   @IsOptional()
@@ -16,7 +18,10 @@ class UpdateMeDto {
 @Controller('me')
 @UseGuards(JwtAuthGuard)
 export class MeController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(UserExistenceCache) private readonly existence: UserExistenceCache,
+  ) {}
 
   @Get()
   async me(@CurrentUser() u: AuthUser) {
@@ -35,8 +40,9 @@ export class MeController {
   @HttpCode(204)
   async remove(@CurrentUser() u: AuthUser) {
     await this.prisma.user.delete({ where: { id: u.id } });
+    this.existence.invalidate(u.id); // this process stops honouring the account's tokens at once
   }
 }
 
-@Module({ controllers: [MeController] })
+@Module({ imports: [AuthModule], controllers: [MeController] })
 export class UsersModule {}

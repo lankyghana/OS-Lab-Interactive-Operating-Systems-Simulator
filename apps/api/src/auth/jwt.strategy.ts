@@ -1,15 +1,15 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from './current-user.decorator';
+import { UserExistenceCache } from './user-existence-cache';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(
-    config: ConfigService,
-    private readonly prisma: PrismaService,
+    @Inject(ConfigService) config: ConfigService,
+    @Inject(UserExistenceCache) private readonly users: UserExistenceCache,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -19,9 +19,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   }
 
   async validate(payload: { sub: string; email: string }): Promise<AuthUser> {
-    // Reject tokens of deleted accounts.
-    const exists = await this.prisma.user.count({ where: { id: payload.sub } });
-    if (!exists) throw new UnauthorizedException();
+    // Reject tokens of deleted accounts (answered from a short-lived cache, see UserExistenceCache).
+    if (!(await this.users.exists(payload.sub))) throw new UnauthorizedException();
     return { id: payload.sub, email: payload.email };
   }
 }

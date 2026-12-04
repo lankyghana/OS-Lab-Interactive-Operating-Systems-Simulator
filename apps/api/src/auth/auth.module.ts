@@ -6,6 +6,9 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 import { GoogleStrategy } from './google.strategy';
+import { PasswordService } from './password.service';
+import { AuthRateLimiter } from './auth-rate-limiter';
+import { UserExistenceCache } from './user-existence-cache';
 
 @Module({
   imports: [
@@ -19,7 +22,7 @@ import { GoogleStrategy } from './google.strategy';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, GoogleStrategy],
-  exports: [AuthService],
+  providers: [AuthService, JwtStrategy, GoogleStrategy, PasswordService, AuthRateLimiter, UserExistenceCache],
+  exports: [AuthService, JwtModule, UserExistenceCache],
 })
 export class AuthModule {}
