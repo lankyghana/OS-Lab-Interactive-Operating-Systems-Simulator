@@ -38,7 +38,7 @@ const STACK: { layer: string; tech: string; why: string }[] = [
   { layer: 'Simulation engine', tech: 'TypeScript, no dependencies', why: 'Pure functions shared by the browser and the server, tested against textbook answers.' },
   { layer: 'Frontend', tech: 'Next.js, React, Tailwind CSS', why: 'Fast page loads, typed components, and a token-based light and dark theme.' },
   { layer: 'Backend', tech: 'NestJS', why: 'Accounts, progress sync and server-side grading of exercises.' },
-  { layer: 'Database', tech: 'PostgreSQL with Prisma', why: 'A typed schema for students, history, attempts and bookmarks.' },
+  { layer: 'Database', tech: 'MySQL with Prisma', why: 'A typed schema for students, history, attempts and bookmarks.' },
   { layer: 'Testing', tech: 'Vitest and Playwright', why: 'Unit tests for every algorithm and browser tests on desktop and mobile.' },
 ];
 

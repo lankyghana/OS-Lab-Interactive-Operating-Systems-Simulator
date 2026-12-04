@@ -185,7 +185,7 @@ export function ContributePage() {
             <Code title="2a · Frontend only (fastest — no database needed)">{`pnpm --filter @os-lab/engine build\npnpm dev:web          # http://localhost:3000`}</Code>
             <Code title="2b · Full stack (accounts and progress sync)">{`cp apps/api/.env.example apps/api/.env          # set JWT_SECRET
 cp apps/web/.env.example apps/web/.env.local
-pnpm db:up            # PostgreSQL in Docker
+pnpm db:up            # MySQL in Docker
 pnpm db:migrate       # create the tables
 pnpm dev              # web :3000, API :4000`}</Code>
             <Code title="3 · Check everything still works">{`pnpm test             # engine + API unit tests (Vitest)

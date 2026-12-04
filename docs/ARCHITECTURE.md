@@ -3,7 +3,7 @@
 ## 1. Overview
 
 ```
-Browser ──► Next.js (Vercel) ──► NestJS API (Render) ──► PostgreSQL
+Browser ──► static site (cPanel) ──► NestJS API (cPanel Node.js app) ──► MySQL
                │                        │
                └──── @os-lab/engine ────┘   (same TypeScript package on both sides)
 ```
@@ -35,7 +35,7 @@ Adding an algorithm = one branch in the engine + one entry in the algorithm list
 - **Playback** (`lib/use-playback.ts`) drives any frame list: start, pause, resume, step, back, seek, reset, 0.5–8× speed.
 - Styling: Tailwind v4 tokens in `globals.css`; shadcn-style components in `components/ui` (no Radix dependency). Charts are small custom SVG/HTML components, to keep the bundle small and the visuals tailored to each simulator. Recharts and Framer Motion can be added if richer charts or motion are needed later.
 
-## 4. Data model (PostgreSQL / Prisma)
+## 4. Data model (MySQL / Prisma)
 
 ```
 User ─┬─< SimulationRun     (module, algorithm, mode, summary, createdAt)

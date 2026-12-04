@@ -10,7 +10,7 @@
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
 ![NestJS](https://img.shields.io/badge/NestJS-10-e0234e?logo=nestjs&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-5-2d3748?logo=prisma)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
 [Repository](https://github.com/lankyghana/OS-Lab-Interactive-Operating-Systems-Simulator) ·
 [Architecture](docs/ARCHITECTURE.md) ·
@@ -174,17 +174,17 @@ The sweep direction (higher or lower cylinders first) is configurable. The engin
 |---|---|
 | **Frontend** | [Next.js 15](https://nextjs.org/) (App Router), React 19, TypeScript, [Tailwind CSS 4](https://tailwindcss.com/), shadcn-style components built with `class-variance-authority`, `clsx` and `tailwind-merge`; custom SVG/HTML charts |
 | **Backend** | [NestJS 10](https://nestjs.com/) on Express, `class-validator` / `class-transformer` for request validation, `@nestjs/throttler` for rate limiting, `@nestjs/config` |
-| **Database and ORM** | PostgreSQL 16 (via Docker Compose for local development), [Prisma 5](https://www.prisma.io/) |
+| **Database and ORM** | MySQL / MariaDB (the database every cPanel host offers; MySQL 8 via Docker Compose for local development), [Prisma 5](https://www.prisma.io/) |
 | **Simulation engine** | `@os-lab/engine`: dependency-free TypeScript, shared by the frontend and the API |
 | **Authentication** | Passport (`passport-jwt`, `passport-google-oauth20`), `@nestjs/jwt`, `bcryptjs` |
 | **Testing** | [Vitest](https://vitest.dev/) (engine and API), [Playwright](https://playwright.dev/) (end-to-end, desktop and mobile) |
 | **Development tools** | pnpm workspaces (monorepo), TypeScript compiler (`tsc`), Nest CLI, esbuild (standalone demo build), GitHub Actions |
-| **Deployment** | Frontend on [Vercel](https://vercel.com/), API and database on [Render](https://render.com/) (blueprint in [render.yaml](render.yaml)) |
+| **Deployment** | cPanel hosting: the frontend as a static site, the API as a cPanel Node.js app, MySQL from cPanel (see [docs/DEPLOY-CPANEL.md](docs/DEPLOY-CPANEL.md)) |
 
 ## System architecture
 
 ```
-Browser ──► Next.js (apps/web) ──► NestJS API (apps/api) ──► PostgreSQL
+Browser ──► Next.js (apps/web) ──► NestJS API (apps/api) ──► MySQL
                │                          │
                └────── @os-lab/engine ────┘   (same TypeScript package on both sides)
 ```
@@ -193,7 +193,7 @@ Browser ──► Next.js (apps/web) ──► NestJS API (apps/api) ──► P
 - **`apps/web`** renders engine output. Route files in `src/app` are thin; all UI lives in `src/features/<module>`. Progress is written to the browser first and synced to the API when the student is signed in.
 - **`apps/api`** provides authentication, user profiles, progress, simulation history, practice grading and resource bookmarks, persisted with Prisma.
 
-The engine contract, frontend design, data model and the full API reference are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The engine contract, frontend design, data model and the full API reference are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). OS Lab is also an installable app (PWA); how it installs, what the service worker caches and how to deploy it are in [docs/PWA.md](docs/PWA.md).
 
 ## Getting started
 
@@ -220,14 +220,14 @@ pnpm --filter @os-lab/engine build
 pnpm dev:web          # http://localhost:3000
 ```
 
-### Option B: full stack (web + API + PostgreSQL)
+### Option B: full stack (web + API + MySQL)
 
 ```bash
 # 1. Configure environment (see "Environment variables" below)
 cp apps/api/.env.example apps/api/.env          # set JWT_SECRET
 cp apps/web/.env.example apps/web/.env.local
 
-# 2. Start PostgreSQL (Docker Compose service "db")
+# 2. Start MySQL (Docker Compose service "db")
 pnpm db:up
 
 # 3. Create the tables
@@ -239,7 +239,15 @@ pnpm dev              # web on :3000, API on :4000
 
 `pnpm db:migrate` runs `prisma migrate dev`. The repository does not yet include committed migration files, so on the first run Prisma asks you to name the initial migration (for example `init`) and creates it.
 
-To enable Google sign-in, create an OAuth client of type *Web application* in the [Google Cloud console](https://console.cloud.google.com/apis/credentials) with the redirect URI `http://localhost:4000/auth/google/callback`, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+### Google sign-in and sign-up
+
+One flow serves both: a new Google user gets an account, a returning one is signed in.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), configure the **OAuth consent screen** (app name, support email). While its publishing status is *Testing*, only the test users you list can sign in; switch to *In production* to open it to everyone. The `email` and `profile` scopes need no Google review.
+2. Create **Credentials → OAuth client ID** of type *Web application*. Under **Authorized redirect URIs** add `https://simulator-api.lankystocks.com/auth/google/callback` (and `http://localhost:4000/auth/google/callback` if you also run it locally). The value must match `GOOGLE_CALLBACK_URL` exactly. No "Authorized JavaScript origins" are needed, because the redirect happens on the server.
+3. Put the client ID and secret in `apps/api/.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, set `GOOGLE_CALLBACK_URL`, and make sure `WEB_URL` is the address of the frontend. Restart the API.
+
+Behaviour worth knowing: only a *verified* Google email is accepted. If someone already registered that email with a password, signing in with Google links to that account and **removes the password**, because email/password sign-up does not verify the address and the password may not belong to the real owner. If Google is not configured, or the user cancels, they are returned to the app with a message instead of an error page.
 
 ### Standalone demo build
 
@@ -257,11 +265,16 @@ Copy the `.env.example` file in each app and edit it. Never commit real secrets:
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `DATABASE_URL` | Yes | Example points to the local Docker database | PostgreSQL connection string used by Prisma |
+| `DATABASE_URL` | Yes | Example points to the local Docker database | MySQL / MariaDB connection string used by Prisma, e.g. `mysql://user:password@localhost:3306/dbname` |
 | `JWT_SECRET` | Yes | `change-me` in the example | Secret used to sign access tokens. Use a long random value, for example `openssl rand -hex 32`. The API will not start without it |
 | `JWT_EXPIRES_IN` | No | `7d` | Access-token lifetime |
 | `PORT` | No | `4000` | Port the API listens on |
 | `WEB_URL` | No | `http://localhost:3000` | Frontend origin(s), comma-separated. Used for CORS and as the Google OAuth redirect target |
+| `FEEDBACK_TO` | No | `feedback@simulator.lankystocks.com` | Where Help & Feedback messages are delivered |
+| `SMTP_HOST` | For feedback | empty | SMTP server used to send feedback email. Without it `POST /feedback` answers 503 and the web app offers a `mailto:` link instead |
+| `SMTP_PORT` | No | `587` | SMTP port (`465` uses TLS from the start) |
+| `SMTP_USER` / `SMTP_PASS` | If your SMTP server needs them | empty | SMTP credentials |
+| `SMTP_FROM` | No | `OS Lab Feedback <FEEDBACK_TO>` | Sender address; must be one your SMTP provider allows |
 | `GOOGLE_CLIENT_ID` | For Google sign-in | empty | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | For Google sign-in | empty | Google OAuth client secret |
 | `GOOGLE_CALLBACK_URL` | For Google sign-in | `http://localhost:4000/auth/google/callback` | OAuth callback URL; must match the one registered with Google |
@@ -318,24 +331,22 @@ The [GitHub Actions workflow](.github/workflows/ci.yml) runs the engine build, P
 
 ## Deployment
 
-The frontend and the API deploy separately.
+OS Lab deploys to **cPanel** hosting as three parts. The full walkthrough, with every setting and a troubleshooting list, is in **[docs/DEPLOY-CPANEL.md](docs/DEPLOY-CPANEL.md)**.
 
-### Frontend → Vercel
+| Part | Where it runs | Address |
+|---|---|---|
+| Website | Static files in the domain's document root (no server process) | https://simulator.lankystocks.com |
+| API | cPanel **Setup Node.js App** | https://simulator-api.lankystocks.com |
+| Database | cPanel **MySQL Databases** | `localhost` from the API |
 
-1. Import the repository in Vercel.
-2. Set **Root Directory** to `apps/web`.
-3. Set `NEXT_PUBLIC_API_URL` to the public URL of the API (or leave it empty for a guest-only deployment).
+```bash
+pnpm package:cpanel                       # builds both parts
+pnpm package:cpanel https://api.example.com   # same, with a different API address
+```
 
-### API and PostgreSQL → Render
+This writes `dist/cpanel/os-lab-web.zip` (upload and extract into the document root) and `dist/cpanel/os-lab-api.zip` (upload and extract into the Node.js app folder, then run NPM install from cPanel). The API address is compiled into the website, so rebuild whenever it changes.
 
-[render.yaml](render.yaml) is a ready blueprint that defines the `os-lab-api` web service and an `os-lab-db` PostgreSQL database.
-
-- **Build:** installs dependencies, builds the engine, generates the Prisma client and builds the API.
-- **Start:** `pnpm --filter @os-lab/api prisma:deploy && pnpm --filter @os-lab/api start` (applies committed migrations, then starts the server).
-- **Health check:** `GET /health`.
-- **Variables:** `DATABASE_URL` is wired from the database and `JWT_SECRET` is generated automatically. Set `WEB_URL` (your Vercel URL), `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and set `GOOGLE_CALLBACK_URL` to `https://<your-api-host>/auth/google/callback`.
-
-> **Note:** the Render build uses `pnpm install --frozen-lockfile` and `prisma migrate deploy`, which need a committed `pnpm-lock.yaml` and committed Prisma migrations. Neither is in the repository at the time of writing. Generate them (`pnpm install`, then `pnpm db:migrate`) and commit them before deploying.
+Database tables come from [apps/api/prisma/migrations](apps/api/prisma/migrations). On cPanel you import the `migration.sql` file once through phpMyAdmin; after changing `schema.prisma`, run `pnpm db:migrate`, commit the new migration, and import its SQL the same way.
 
 ## Project structure
 
@@ -360,11 +371,12 @@ os-lab/
 │       └── test/          Vitest unit tests
 ├── docs/
 │   ├── ARCHITECTURE.md    Architecture, data model, API reference
+│   ├── DEPLOY-CPANEL.md   Step-by-step production deployment on cPanel
+│   ├── PWA.md             Installable app, service worker, caching and security model
 │   └── screenshots/       README images
-├── tools/                 Demo bundler and offline test/smoke scripts
+├── tools/                 Demo bundler, cPanel packaging, offline test/smoke scripts
 ├── .github/               CI workflow, issue and pull-request templates
-├── docker-compose.yml     Local PostgreSQL
-├── render.yaml            Render blueprint for the API and database
+├── docker-compose.yml     Local MySQL
 └── pnpm-workspace.yaml    Workspace definition (packages/*, apps/*)
 ```
 
