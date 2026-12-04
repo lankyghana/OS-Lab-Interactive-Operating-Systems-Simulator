@@ -43,18 +43,24 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   return (
     <div className="mx-auto grid max-w-[960px] overflow-hidden rounded-3xl border border-line bg-surface shadow-sm md:grid-cols-2">
-      <div className="lab-grid hidden flex-col justify-between p-8 text-lab-text md:flex">
-        <p className="font-mono text-[11px] text-signal">OS Lab</p>
-        <div>
-          <p className="text-2xl font-bold leading-snug">Your lab notebook, everywhere.</p>
-          <ul className="mt-4 flex flex-col gap-2 text-sm text-lab-dim">
-            <li>▸ Save simulation history</li>
-            <li>▸ Track learning progress</li>
-            <li>▸ Keep favourite algorithms</li>
-            <li>▸ Continue exercises on any device</li>
-          </ul>
+      {/* A banner above the form on phones; the full-height side panel from md up. */}
+      <div className="lab-grid relative h-52 overflow-hidden text-white sm:h-64 md:h-auto md:min-h-[560px]">
+        {/* Decorative photo; the dark panel behind it is the fallback if it can't load. */}
+        <img src="/auth-hero.jpg" alt="" width={960} height={1200} className="absolute inset-0 h-full w-full object-cover object-[50%_36%] md:object-center" />
+        <div aria-hidden className="absolute inset-0 bg-linear-to-b from-black/70 via-black/0 via-40% to-black/85" />
+        <div className="relative flex h-full flex-col justify-between p-5 sm:p-6 md:p-8">
+          <p className="font-mono text-[12px] font-semibold tracking-wide text-white">OS Lab</p>
+          <div>
+            <p className="text-xl font-bold leading-snug sm:text-2xl">Your lab notebook, everywhere.</p>
+            <ul className="mt-4 hidden flex-col gap-2 text-sm text-white/85 md:flex">
+              <li>▸ Save simulation history</li>
+              <li>▸ Track learning progress</li>
+              <li>▸ Keep favourite algorithms</li>
+              <li>▸ Continue exercises on any device</li>
+            </ul>
+            <p className="mt-6 hidden font-mono text-[11px] text-white/70 md:block">All simulators remain free to use without an account.</p>
+          </div>
         </div>
-        <p className="font-mono text-[11px] text-lab-dim">All simulators remain free to use without an account.</p>
       </div>
       <Card className="rounded-none border-0 shadow-none">
         <CardContent className="p-6 sm:p-8">
@@ -130,7 +136,11 @@ export function AuthCallback() {
   useEffect(() => {
     const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
     if (!token) {
-      setError('Sign-in was cancelled or failed. Please try again.');
+      setError(
+        new URLSearchParams(window.location.search).get('error') === 'unavailable'
+          ? 'Google sign-in isn’t set up on this server yet. Please use your email and password instead.'
+          : 'Sign-in was cancelled or failed. Please try again.',
+      );
       return;
     }
     api<ApiUser>('/me', { token })

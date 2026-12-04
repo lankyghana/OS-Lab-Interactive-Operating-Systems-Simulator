@@ -42,7 +42,10 @@ const result = await esbuild.build({
   define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_API_URL': '""' },
   logLevel: 'warning',
 });
-const js = result.outputFiles[0].text;
+// The demo is one self-contained file, so inline the sign-in photo instead of pointing at /public.
+const heroFile = path.join(web, 'public/auth-hero.jpg');
+const heroUri = fs.existsSync(heroFile) ? 'data:image/jpeg;base64,' + fs.readFileSync(heroFile).toString('base64') : '';
+const js = heroUri ? result.outputFiles[0].text.replaceAll('/auth-hero.jpg', heroUri) : result.outputFiles[0].text;
 
 // Tailwind: collect candidate tokens from all source files (what Tailwind's scanner does).
 const files = [];
