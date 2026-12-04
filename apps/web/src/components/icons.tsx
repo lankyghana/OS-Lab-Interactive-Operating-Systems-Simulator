@@ -54,6 +54,8 @@ export const IconTerminal = make(['M4 17l6-5-6-5', 'M12 19h8']);
 export const IconEye = make(['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z', 'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0']);
 export const IconPlus = make(['M12 5v14', 'M5 12h14']);
 export const IconSparkle = make(['M12 3v4', 'M12 17v4', 'M3 12h4', 'M17 12h4', 'M6 6l2.5 2.5', 'M15.5 15.5 18 18', 'M18 6l-2.5 2.5', 'M8.5 15.5 6 18']);
+export const IconHelp = make(['M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0', 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7', 'M12 17h.01']);
+export const IconMessage = make(['M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z']);
 export const IconLightbulb = make(['M9 18h6', 'M10 22h4', 'M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z']);
 
 export function IconGoogle({ size = 18 }: { size?: number }) {

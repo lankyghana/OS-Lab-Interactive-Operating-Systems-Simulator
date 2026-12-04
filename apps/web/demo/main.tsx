@@ -20,6 +20,7 @@ import { AuthPage } from '@/features/auth/auth-pages';
 import { ResourcesPage } from '@/features/resources/resources-page';
 import { AboutPage } from '@/features/about/about-page';
 import { ContributePage } from '@/features/contribute/contribute-page';
+import { HelpPage } from '@/features/help/help-page';
 import { initTheme } from '@/lib/theme';
 
 /**
@@ -66,6 +67,7 @@ function route(path: string, query: URLSearchParams): ReactNode {
   if (path === '/progress') return <ProgressPage />;
   if (path === '/about') return <AboutPage />;
   if (path === '/contribute') return <ContributePage />;
+  if (path === '/help') return <HelpPage />;
   if (path === '/resources') return <ResourcesPage initialTopic={query.get('topic') ?? undefined} />;
   if (path === '/sign-in') return <AuthPage mode="sign-in" />;
   if (path === '/sign-up') return <AuthPage mode="sign-up" />;

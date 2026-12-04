@@ -31,6 +31,8 @@ export const PROJECT = {
   discussionUrl: '',
   /** Private address for security reports (see SECURITY.md). Falls back to DEVELOPER.links.email. */
   securityEmail: '',
+  /** Where Help & Feedback messages end up. The API delivers them (FEEDBACK_TO); this is shown as the fallback address. */
+  feedbackEmail: 'feedback@simulator.lankystocks.com',
 };
 
 export const repoUrl = () => PROJECT.repoUrl || 'https://github.com/<your-account>/os-lab';

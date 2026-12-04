@@ -13,7 +13,7 @@ const go = async (h) => { await page.goto(file + '#' + H(h)); await page.waitFor
 const shot = (n) => page.screenshot({ path: `${out}/${n}.png`, fullPage: true });
 const step = async (name, fn) => { try { await fn(); console.log('ok  ', name); } catch (e) { console.log('FAIL', name, e.message.split('\n')[0]); } };
 
-for (const r of ['/about', '/contribute', '/resources', '/', '/learn', '/learn/cpu-rr', '/learn/process-states', '/process', '/cpu', '/memory', '/paging', '/disk', '/practice', '/progress', '/sign-in', '/sign-up', '/nope']) {
+for (const r of ['/about', '/contribute', '/help','/resources', '/', '/learn', '/learn/cpu-rr', '/learn/process-states', '/process', '/cpu', '/memory', '/paging', '/disk', '/practice', '/progress', '/sign-in', '/sign-up', '/nope']) {
   await step('route ' + r, async () => { await go(r); await shot(('r' + r).replace(/\//g, '_')); });
 }
 

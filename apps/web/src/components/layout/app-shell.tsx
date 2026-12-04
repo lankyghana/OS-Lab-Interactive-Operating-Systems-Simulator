@@ -13,6 +13,7 @@ import {
   IconDisk,
   IconLayers,
   IconGitBranch,
+  IconHelp,
   IconLibrary,
   IconLogout,
   IconMemory,
@@ -58,6 +59,7 @@ const NAV: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'Project',
     items: [
+      { href: '/help', label: 'Help & Feedback', icon: IconHelp },
       { href: '/about', label: 'About', icon: IconUser },
       { href: '/contribute', label: 'Contribute', icon: IconGitBranch },
     ],
