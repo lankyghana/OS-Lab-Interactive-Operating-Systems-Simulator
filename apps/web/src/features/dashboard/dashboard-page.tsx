@@ -2,6 +2,7 @@
 
 import type { ComponentType } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
+import { InstallBanner } from '@/components/pwa/install-banner';
 import { MediaCardGrid, type MediaAspect, type MediaCardItem } from '@/components/gallery/media-card-grid';
 import { ModulePlate } from '@/components/gallery/plates';
 import { AppLink, useNavigate } from '@/lib/router';
@@ -124,6 +125,8 @@ export function DashboardPage() {
 
   return (
     <>
+      <InstallBanner />
+
       <PageHeader
         title={firstName ? `Welcome back, ${firstName}` : 'Learn operating systems by running them'}
         description={

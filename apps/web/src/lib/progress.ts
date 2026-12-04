@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { api, apiEnabled, type ApiUser } from './api';
+import { clearPwaPrivateCaches } from './pwa/sw-client';
 
 /**
  * Learning progress store.
@@ -172,6 +173,7 @@ export const progress = {
   },
   signOut() {
     set((s) => ({ ...s, user: null, token: null }));
+    clearPwaPrivateCaches(); // defence in depth: drop the service worker's page copies
   },
   reset() {
     set((s) => ({ ...empty, user: s.user, token: s.token }));

@@ -6,6 +6,7 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { initTheme } from '@/lib/theme';
 import { RouterProvider, type LinkProps, type RouterAdapter } from '@/lib/router';
 import { AppShell } from '@/components/layout/app-shell';
+import { PwaRoot } from '@/components/pwa/pwa-root';
 
 function Link({ href, children, ...rest }: LinkProps) {
   return (
@@ -23,6 +24,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <RouterProvider value={adapter}>
       <AppShell>{children}</AppShell>
+      <PwaRoot />
     </RouterProvider>
   );
 }

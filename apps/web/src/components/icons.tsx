@@ -56,7 +56,7 @@ export const IconPlus = make(['M12 5v14', 'M5 12h14']);
 export const IconSparkle = make(['M12 3v4', 'M12 17v4', 'M3 12h4', 'M17 12h4', 'M6 6l2.5 2.5', 'M15.5 15.5 18 18', 'M18 6l-2.5 2.5', 'M8.5 15.5 6 18']);
 export const IconHelp = make(['M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0', 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7', 'M12 17h.01']);
 export const IconMessage = make(['M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z']);
-export const IconLightbulb = make(['M9 18h6', 'M10 22h4', 'M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z']);
+export const IconLightbulb =make(['M9 18h6', 'M10 22h4', 'M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z']);
 
 export function IconGoogle({ size = 18 }: { size?: number }) {
   return (
@@ -81,6 +81,11 @@ export const IconGitBranch = make(['M6 3v12', 'M18 9m-3 0a3 3 0 1 0 6 0a3 3 0 1 
 export const IconCopy = make(['M9 9h11v11H9z', 'M5 15H4V4h11v1']);
 export const IconHeart = make(['M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z']);
 
+export const IconDownload = make(['M12 3v12', 'M7 10l5 5 5-5', 'M4 20h16']);
+/** iOS-style share glyph: a tray with an arrow leaving it. */
+export const IconShare = make(['M12 15V3', 'M8 7l4-4 4 4', 'M7 10H5v11h14V10h-2']);
+export const IconPlusSquare = make(['M4 4h16v16H4z', 'M12 8v8', 'M8 12h8']);
+export const IconWifiOff = make(['M2 2l20 20', 'M8.5 16.4a5 5 0 0 1 7 0', 'M5 12.9a10 10 0 0 1 5.2-2.7', 'M19 12.9a10 10 0 0 0-3.2-2.1', 'M2 8.8a15 15 0 0 1 4.2-2.6', 'M22 8.8A15 15 0 0 0 12 5', 'M12 20h.01']);
 /** Brand marks (filled). */
 export function IconGithub({ size = 18 }: { size?: number }) {
   return (

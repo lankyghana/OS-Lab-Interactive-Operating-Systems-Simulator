@@ -5,6 +5,7 @@ import { AppLink, usePathname } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { progress, useProgress } from '@/lib/progress';
 import { ThemeSwitcher } from '@/lib/theme';
+import { InstallMenuButton } from '@/components/pwa/install-banner';
 import {
   IconBook,
   IconChart,
@@ -171,6 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex-1 overflow-y-auto pr-1">
           <NavLinks />
         </div>
+        <InstallMenuButton />
         <ThemeSwitcher className="w-full" />
         <Account />
       </aside>
@@ -200,6 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex-1 overflow-y-auto">
               <NavLinks onNavigate={() => setOpen(false)} />
             </div>
+            <InstallMenuButton />
             <ThemeSwitcher className="w-full" />
             <Account />
           </div>
