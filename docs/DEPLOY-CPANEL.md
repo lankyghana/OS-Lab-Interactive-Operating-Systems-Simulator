@@ -63,7 +63,7 @@ Special characters in the password must be URL-encoded (`@` → `%40`, `#` → `
    |---|---|
    | `NODE_ENV` | `production` |
    | `DATABASE_URL` | the connection string from step 2 |
-   | `JWT_SECRET` | a long random value: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+   | `JWT_SECRET` | a long random value, **at least 32 characters**: `openssl rand -hex 32` (or `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). In production the API refuses to start with a shorter or placeholder value (for example `change-me`) |
    | `WEB_URL` | `https://simulator.lankystocks.com` (no trailing slash) |
    | `GOOGLE_CLIENT_ID` | from step 4 below |
    | `GOOGLE_CLIENT_SECRET` | from step 4 below |
@@ -74,8 +74,20 @@ Special characters in the password must be URL-encoded (`@` → `%40`, `#` → `
 
    The connection pool, rate limits and password hashing have safe defaults and need no variables. The tuning knobs are listed under *Performance, limits and monitoring* below and in `apps/api/.env.example`.
 
-6. Click **Run NPM Install**. This installs the dependencies and builds the database client for the server; it can take a few minutes and needs outbound internet from the server.
-7. Click **Restart**, then open **https://simulator-api.lankystocks.com/health**. It should answer `{"status":"ok", ...}`. If it does not, see *Troubleshooting*.
+6. Click **Run NPM Install**. This installs the dependencies and builds the database client for the server; it can take a few minutes and needs outbound internet from the server. **On many cPanel hosts this button fails** (see *Troubleshooting*, "Run NPM Install fails with *Could not find Prisma Schema*"). If it does, do step 7 instead.
+7. **Install from Terminal** (cPanel → **Terminal**), then fix the engine link. Use the activation command shown on the Node.js App screen ("Enter to the virtual environment"); the version number in the path is the Node version you chose:
+
+   ```bash
+   source ~/nodevenv/oslab-api/22/bin/activate && cd ~/oslab-api
+   npm install --ignore-scripts
+   npx prisma generate --schema=$HOME/oslab-api/prisma/schema.prisma
+   rm -rf node_modules/@os-lab/engine && cp -r engine node_modules/@os-lab/engine
+   find . -path ./node_modules -prune -o -type d -exec chmod 755 {} +
+   find . -path ./node_modules -prune -o -type f -exec chmod 644 {} +
+   ```
+
+   Repeat the last four commands (and not **Run NPM Install**) every time you reinstall or upload a new API zip.
+8. Click **Restart**, then open **https://simulator-api.lankystocks.com/health**. It should answer `{"status":"ok", ...}`. If it does not, see *Troubleshooting*.
 
 **Prefer a file?** Instead of typing them into that screen, put the same names and values in a file called `.env` inside `oslab-api/`: rename `env.example` from the zip and fill it in. The app reads it on start-up; a value set on the cPanel screen wins over the same name in the file. Keep it in the app folder, never in `public_html`.
 
@@ -222,7 +234,7 @@ Do not guess whether the setup copes with a whole class: measure it, in steps an
 ## Updating later
 
 - **Website changed:** `pnpm package:cpanel`, then upload and extract `os-lab-web.zip` over the document root (overwrite).
-- **API changed:** `pnpm package:cpanel`, extract `os-lab-api.zip` over `oslab-api` (overwrite), click **Run NPM Install** if `package.json` changed, then **Restart**.
+- **API changed:** `pnpm package:cpanel`, extract `os-lab-api.zip` over `oslab-api` (overwrite). If `package.json` changed, repeat the install commands of step 3.7 (not **Run NPM Install**). Then re-apply the permission commands from step 3.7 and **Restart**.
 - **Database changed:** after editing `apps/api/prisma/schema.prisma` run `pnpm db:migrate`, commit the new folder under `apps/api/prisma/migrations/`, and import that folder's `migration.sql` in phpMyAdmin (migrations apply in order; never re-import one you already ran). An existing site needs the `..._quiz_attempt_recent_index` migration, which only adds an index.
 - **Passwords:** nothing to do. Accounts created before this version keep their old (bcrypt) password hashes, which still work, and each is replaced by a stronger scrypt hash the next time its owner signs in. Sessions already signed in are not interrupted.
 
@@ -241,6 +253,13 @@ Browsers that have installed the app show an *update ready* prompt after a new w
 | `/health` shows an error page or *Incomplete response* | Open the app's log (the Node.js app screen links to `stderr.log`, or look in the application root). `Can't reach database server`: wrong `DATABASE_URL`, forgotten user privileges, or special characters not URL-encoded. |
 | `Run NPM Install` fails or is killed | The host limits memory/CPU for that process. Retry once; if it persists ask the host to raise the limit temporarily or enable outbound internet for the account (needed to fetch the Prisma engine). |
 | `Prisma Client could not locate the Query Engine` | The install did not finish `prisma generate`. Run **NPM Install** again and restart. |
+| **Run NPM Install** fails with `Could not find Prisma Schema` or an `AggregateError` | cPanel keeps `node_modules` in `~/nodevenv/...`, and `prisma generate` runs from there instead of the app folder. Install from Terminal as in step 3.7 (`npm install --ignore-scripts`, then `prisma generate --schema=...`). |
+| `stderr.log`: `Cannot find module '@os-lab/engine'` | The install linked `engine` to a folder that does not exist. Copy it: `rm -rf node_modules/@os-lab/engine && cp -r engine node_modules/@os-lab/engine`, then restart. |
+| `stderr.log`: `JWT_SECRET must be a random value of at least 32 characters` | The secret is too short or a placeholder. Set a new one with `openssl rand -hex 32`, save, restart. Changing it signs everyone out. |
+| `stderr.log`: `Nest can't resolve dependencies of the AuthRateLimiter` | An old API build. Upload the current `os-lab-api.zip`. |
+| After extracting a zip the site shows 404, 403 or 500 | The zip's folders arrive as `0777`/files as `0666`, which LiteSpeed rejects. In Terminal: `find DIR -type d -exec chmod 755 {} +` and `find DIR -type f -exec chmod 644 {} +`. |
+| A page works but a request to the API is blocked in the browser console with *Content Security Policy* | The site's `.htaccess` only allows the API address compiled into it. If you use a different API address, rebuild with `pnpm package:cpanel https://your-api` and re-upload the website, including its `.htaccess`. |
+| Google sign-in ends with *Invalid or expired sign-in request* | The browser did not keep the short-lived `os_oauth_state` cookie (blocked cookies, or the sign-in took over 10 minutes). Try again in the same tab. |
 | Feedback form says it cannot be sent | SMTP values missing or wrong. The log shows `Could not deliver feedback:` with the reason. |
 | Old version still shown after an upload | Hard refresh (Ctrl+Shift+R). Installed copies update from the in-app prompt. |
 
@@ -248,4 +267,8 @@ Browsers that have installed the app show an *update ready* prompt after a new w
 
 - The API runs as a normal Passenger/Node process managed by cPanel; there is nothing to start by hand: it is started on demand by the first request.
 - Do not put `.env` files or the API folder inside `public_html`; the API folder belongs in your home directory.
+- The website folder should hold only the built site. If you also deploy a Git checkout there, point cPanel's Git deployment at a different folder. As a safety net the site's `.htaccess` answers 403 for hidden files, the repository's folders and top-level project files, and source/config/backup file types, but a separate folder is the real fix.
+- Security headers: the website sends HSTS (one year, no `includeSubDomains`) and a Content-Security-Policy that allows only its own files, Google profile photos, the API and Google AdSense (its hosts are listed by name, and ad images may come from any `https:` host). Ads are configured in `apps/web/src/content/ads.ts`; `public/ads.txt` is served at `/ads.txt` for AdSense. After deploying, open a simulator page with the browser console open and check for Content-Security-Policy violations; if ads are blocked, temporarily change the header to `Content-Security-Policy-Report-Only` to see which host is missing. The API sends a locked-down policy of its own and does not reveal that it runs Express.
+- Google sign-in binds each attempt to the browser that started it with a 10-minute `HttpOnly` cookie (`os_oauth_state`), which stops a crafted link from signing a victim in as someone else.
+- `pnpm.overrides` in the root `package.json` pin patched versions of transitive dependencies (`multer`, `lodash`, `qs`, `body-parser`, `file-type`, `postcss`). `pnpm package:cpanel` copies them into the API's `package.json`, so the server install gets them too. Run `pnpm audit --prod` now and then; the one known remaining finding (`@nestjs/core`, Server-Sent Events only) does not apply because the API has no SSE endpoints and needs a major NestJS upgrade to clear.
 - On MariaDB, Prisma stores the exercise answers column as `JSON` (an alias for long text). This works; it is only mentioned because phpMyAdmin will show it as text.
