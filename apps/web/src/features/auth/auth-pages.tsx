@@ -46,7 +46,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
       {/* A banner above the form on phones; the full-height side panel from md up. */}
       <div className="lab-grid relative h-52 overflow-hidden text-white sm:h-64 md:h-auto md:min-h-[560px]">
         {/* Decorative photo; the dark panel behind it is the fallback if it can't load. */}
-        <img src="/auth-hero.jpg" alt="" width={960} height={1200} className="absolute inset-0 h-full w-full object-cover object-[50%_36%] md:object-center" />
+        <img src="/auth-hero.jpg" alt="" width={1066} height={1600} className="absolute inset-0 h-full w-full object-cover object-[50%_36%] md:object-center" />
         <div aria-hidden className="absolute inset-0 bg-linear-to-b from-black/70 via-black/0 via-40% to-black/85" />
         <div className="relative flex h-full flex-col justify-between p-5 sm:p-6 md:p-8">
           <p className="font-mono text-[12px] font-semibold tracking-wide text-white">OS Lab</p>
