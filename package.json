@@ -38,5 +38,15 @@
   "bugs": {
     "url": "https://github.com/lankyghana/OS-Lab-Interactive-Operating-Systems-Simulator/issues"
   },
-  "homepage": "https://github.com/lankyghana/OS-Lab-Interactive-Operating-Systems-Simulator#readme"
+  "homepage": "https://github.com/lankyghana/OS-Lab-Interactive-Operating-Systems-Simulator#readme",
+  "pnpm": {
+    "overrides": {
+      "multer": "^2.5.0",
+      "lodash": "^4.18.1",
+      "qs": "^6.17.1",
+      "body-parser": "^1.20.9",
+      "file-type": "^21.3.2",
+      "postcss": "^8.5.34"
+    }
+  }
 }
