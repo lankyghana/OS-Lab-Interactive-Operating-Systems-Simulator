@@ -49,7 +49,8 @@ try {
   fs.writeFileSync(tsconfig, tsconfigBefore);
 }
 copy(path.join(web, buildDir), path.join(out, 'web'));
-fs.copyFileSync(path.join(root, 'tools/cpanel/htaccess'), path.join(out, 'web/.htaccess'));
+// The Content-Security-Policy in .htaccess must allow calls to exactly the API address compiled into the site.
+fs.writeFileSync(path.join(out, 'web/.htaccess'), fs.readFileSync(path.join(root, 'tools/cpanel/htaccess'), 'utf8').replaceAll('__API_ORIGIN__', apiUrl));
 
 // ── API: compiled Nest app + a package.json that installs on the server ───────
 run('pnpm', ['--filter', '@os-lab/api', 'prisma:generate']);
@@ -66,6 +67,7 @@ fs.writeFileSync(
 );
 
 const apiPkg = JSON.parse(fs.readFileSync(path.join(api, 'package.json'), 'utf8'));
+const rootPkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const dependencies = { ...apiPkg.dependencies, '@os-lab/engine': 'file:./engine', prisma: apiPkg.devDependencies.prisma };
 fs.writeFileSync(
   path.join(apiOut, 'package.json'),
@@ -84,6 +86,8 @@ fs.writeFileSync(
       },
       engines: { node: '>=20' },
       dependencies,
+      // The same security-fix pins pnpm applies in the workspace (root package.json), in the form npm reads on the server.
+      overrides: rootPkg.pnpm?.overrides ?? {},
     },
     null,
     2,

@@ -9,6 +9,17 @@ Options -Indexes
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Never serve anything that is not part of the built site, in case the web folder also holds a Git checkout,
+  # a backup or an editor leftover. Answers 403 without revealing whether the file exists.
+  # 1. Hidden files and folders (.git, .env, .htpasswd ...), except .well-known for AutoSSL.
+  RewriteCond %{REQUEST_URI} /\.(?!well-known/)
+  RewriteRule ^ - [F,L]
+  # 2. The repository's own folders and top-level project files.
+  RewriteRule ^(apps|packages|tools|docs|node_modules|dist|prisma|engine)(/|$) - [F,L,NC]
+  RewriteRule ^(package\.json|package-lock\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|docker-compose\.yml|tsconfig[^/]*\.json|README\.md|CONTRIBUTING\.md|SECURITY\.md|CODE_OF_CONDUCT\.md|LICENSE|env\.example)$ - [F,L,NC]
+  # 3. Source, config, database and backup file types anywhere (the built site contains none of these).
+  RewriteRule \.(ts|tsx|mts|cts|mjs|cjs|prisma|sql|sqlite|db|bak|old|orig|swp|log|pem|key|env|ya?ml|lock|zip|gz|tar|tgz|map)$ - [F,L,NC]
 </IfModule>
 
 # Every page is exported as <route>/index.html, so Apache's normal directory index serves it.
@@ -19,6 +30,14 @@ AddType application/manifest+json .webmanifest
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
+  # HTTPS only, for a year. Deliberately without includeSubDomains: other sites on this domain are not this app's to pin.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Only this site's own scripts, styles and fonts, plus Google profile photos, calls to the API and Google AdSense.
+  # 'unsafe-inline' is needed because the exported pages carry small inline scripts and style attributes.
+  # AdSense: its script, frames and beacons come from Google ad hosts, and ad images (img-src https:) from many
+  # advertiser CDNs. Google only supports a nonce-based policy, which a static site cannot generate, so these hosts
+  # are allowed by name. Everything else (other origins, plugins, form posts elsewhere) stays blocked.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googleadservices.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' __API_ORIGIN__ https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 
   # Pages and the web manifest are small: always revalidate so a new deploy shows up immediately.
   <FilesMatch "\.(html|txt|webmanifest)$">
