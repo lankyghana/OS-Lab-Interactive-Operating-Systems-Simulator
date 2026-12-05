@@ -1,8 +1,9 @@
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { Strategy, type Profile } from 'passport-google-oauth20';
+import { Strategy, type Profile, type StrategyOptions } from 'passport-google-oauth20';
 import { AuthService } from './auth.service';
+import { CookieStateStore } from './oauth-state.store';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
@@ -15,7 +16,10 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       clientSecret: config.get<string>('GOOGLE_CLIENT_SECRET') || 'not-configured',
       callbackURL: config.get<string>('GOOGLE_CALLBACK_URL') ?? 'http://localhost:4000/auth/google/callback',
       scope: ['email', 'profile'],
-    });
+      // Binds the round trip to the browser that started it (see CookieStateStore). passport-oauth2 picks the call
+      // shape from the store's argument count (store(req, cb) / verify(req, state, cb)), which its typings can't express.
+      store: new CookieStateStore() as never,
+    } satisfies StrategyOptions);
   }
 
   async validate(_access: string, _refresh: string, profile: Profile) {
