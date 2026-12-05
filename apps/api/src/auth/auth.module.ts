@@ -9,6 +9,7 @@ import { GoogleStrategy } from './google.strategy';
 import { PasswordService } from './password.service';
 import { AuthRateLimiter } from './auth-rate-limiter';
 import { UserExistenceCache } from './user-existence-cache';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Module({
   imports: [
@@ -22,7 +23,17 @@ import { UserExistenceCache } from './user-existence-cache';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, GoogleStrategy, PasswordService, AuthRateLimiter, UserExistenceCache],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    GoogleStrategy,
+    PasswordService,
+    // These two take tuning values and a clock as defaulted constructor parameters. Left to Nest's
+    // automatic injection it would try to resolve `Object`/`Number`/`Function` and refuse to start,
+    // so build them explicitly (as the tests do) and let the defaults apply.
+    { provide: AuthRateLimiter, useFactory: () => new AuthRateLimiter() },
+    { provide: UserExistenceCache, inject: [PrismaService], useFactory: (prisma: PrismaService) => new UserExistenceCache(prisma) },
+  ],
   exports: [AuthService, JwtModule, UserExistenceCache],
 })
 export class AuthModule {}
