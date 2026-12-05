@@ -68,7 +68,7 @@ export function AboutPage() {
       <section aria-labelledby="dev-h" className="mb-14 grid gap-8 rounded-3xl border border-line bg-surface p-6 sm:p-8 md:grid-cols-[180px_1fr]">
         <div className="flex justify-center md:block">
           {d.avatarUrl ? (
-            <img src={d.avatarUrl} alt={`Portrait of ${d.name}`} className="h-40 w-40 rounded-full object-cover md:h-44 md:w-44" />
+            <img src={d.avatarUrl} alt={`Portrait of ${d.name}`} className="h-40 w-40 rounded-full bg-white object-cover object-[50%_25%] ring-4 ring-brand ring-offset-4 ring-offset-surface md:h-44 md:w-44" />
           ) : (
             <div className="grid h-40 w-40 place-items-center rounded-full bg-brand text-[52px] font-semibold tracking-tight text-white md:h-44 md:w-44" aria-hidden>
               {initials(d.name)}

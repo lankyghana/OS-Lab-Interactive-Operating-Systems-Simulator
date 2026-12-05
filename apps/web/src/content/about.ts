@@ -8,10 +8,12 @@ export const DEVELOPER = {
   /** One line under the name, e.g. "Software engineer" or "Computer Science student". */
   headline: 'Software engineer and UI/UX designer',
   location: '',
-  /** Short paragraphs, first person, shown under "About me". */
-  bio: [] as string[],
+  /** Short paragraphs shown under the name. */
+  bio: [
+    'Daniel is a software engineer and UI/UX designer passionate about building useful digital products and creating intuitive user experiences. He enjoys turning ideas into functional solutions, combining thoughtful design with practical engineering to solve real-world problems.',
+  ] as string[],
   /** Square photo URL (an image inside /public works best). Initials are shown if empty. */
-  avatarUrl: '',
+  avatarUrl: '/avatar.png',
   /** What you focus on, shown as small tags, e.g. ['TypeScript', 'Systems', 'EdTech']. */
   focus: [] as string[],
   links: {
