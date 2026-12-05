@@ -21,6 +21,7 @@ import { IconArrowRight, IconCheck, IconExternal, IconLightbulb, IconPlay, IconT
 import { MediaCardGrid, type MediaAspect, type MediaCardItem } from '@/components/gallery/media-card-grid';
 import { ModulePlate } from '@/components/gallery/plates';
 import { SWATCH } from '@/features/dashboard/dashboard-page';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { cn } from '@/lib/utils';
 
 /** Loads a topic's worked example into its simulator and opens it. */
@@ -310,6 +311,9 @@ export function TopicPage({ slug }: { slug: string }) {
               <IconArrowRight className="text-faint group-hover:text-brand" />
             </AppLink>
           )}
+
+          {/* End of the article: recommended-content ads, after the study actions and the next-topic link. */}
+          <AdSlot variant="multiplex" className="mt-6" />
         </div>
       </article>
 

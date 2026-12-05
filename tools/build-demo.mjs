@@ -39,7 +39,7 @@ const result = await esbuild.build({
       },
     },
   ],
-  define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_API_URL': '""' },
+  define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_API_URL': '""', 'process.env.NEXT_PUBLIC_ADS': '"off"' },
   logLevel: 'warning',
 });
 // The demo is one self-contained file, so inline the sign-in photo instead of pointing at /public.

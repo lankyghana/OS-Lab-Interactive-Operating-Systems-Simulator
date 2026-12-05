@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/layout/app-shell';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { AppLink } from '@/lib/router';
 import { progress, useProgress, type ModuleId } from '@/lib/progress';
 import { topicForAlgorithm } from '@/content/topics';
@@ -195,6 +196,8 @@ export function SimulatorFrame({
       <div className="animate-slide-in" key={tab}>
         {children}
       </div>
+      {/* After the results, well clear of the controls, so it can't be hit by accident mid-simulation. */}
+      <AdSlot variant="display" className="mt-12" />
     </>
   );
 }

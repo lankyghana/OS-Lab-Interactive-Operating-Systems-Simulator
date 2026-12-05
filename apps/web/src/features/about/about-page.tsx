@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { AppLink } from '@/lib/router';
 import { DEVELOPER, PROJECT, repoReady } from '@/content/about';
 import { MODULES } from '@/content/modules';
@@ -204,6 +205,8 @@ export function AboutPage() {
           )}
         </div>
       </section>
+
+      <AdSlot variant="display" className="mt-10" />
     </>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
+import { AdSlot } from '@/components/ads/ad-slot';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select, Textarea } from '@/components/ui/input';
 import { Alert } from '@/components/ui/alert';
@@ -305,6 +306,9 @@ export function HelpPage() {
           </div>
         </section>
       </div>
+
+      {/* Below the feedback form, so it never sits between the fields and the Send button. */}
+      <AdSlot variant="display" className="mt-12" />
     </div>
   );
 }
